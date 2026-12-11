@@ -15,6 +15,18 @@ describe("composition root", () => {
     expect(loadConfig({ LLM_PROVIDER: "", STORAGE: "  " }).llm.provider).toBe("fake");
   });
 
+  it.each([
+    [{ LLM_PROVIDER: "anthropic", ANTHROPIC_API_KEY: "test-key" }, "anthropic:claude-opus-5-5"],
+    [{ LLM_PROVIDER: "openai", OPENAI_API_KEY: "test-key", OPENAI_MODEL: "gpt-custom" }, "openai:gpt-custom"],
+    [{ LLM_PROVIDER: "ollama" }, "ollama:llama3.2"],
+  ])("picks the LLM adapter from the environment only: %o", (env, expectedName) => {
+    expect(compose(loadConfig(env)).llm.name).toBe(expectedName);
+  });
+
+  it.each(["anthropic", "openai"])("requires an API key for %s", (provider) => {
+    expect(() => loadConfig({ LLM_PROVIDER: provider })).toThrow(/API_KEY/);
+  });
+
   it("rejects unknown providers with a clear message", () => {
     expect(() => loadConfig({ LLM_PROVIDER: "skynet" })).toThrow(ConfigError);
     expect(() => loadConfig({ LLM_PROVIDER: "skynet" })).toThrow(/LLM_PROVIDER/);

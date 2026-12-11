@@ -8,7 +8,10 @@ import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { runCli } from "./adapters/in/cli/cli.js";
 import { buildServer } from "./adapters/in/http/server.js";
+import { AnthropicLLMAdapter } from "./adapters/out/llm/anthropic/anthropic-llm.adapter.js";
 import { FakeLLMAdapter } from "./adapters/out/llm/fake/fake-llm.adapter.js";
+import { OllamaLLMAdapter } from "./adapters/out/llm/ollama/ollama-llm.adapter.js";
+import { OpenAILLMAdapter } from "./adapters/out/llm/openai/openai-llm.adapter.js";
 import { InMemoryAnalysisRepository } from "./adapters/out/persistence/in-memory/in-memory-analysis.repository.js";
 import type { AnalyzeMatchUseCase } from "./application/ports/in/analyze-match.use-case.js";
 import type { GetAnalysisHistoryUseCase } from "./application/ports/in/get-analysis-history.use-case.js";
@@ -28,6 +31,12 @@ export function createLLM(config: LLMConfig): LLMPort {
   switch (config.provider) {
     case "fake":
       return new FakeLLMAdapter();
+    case "anthropic":
+      return AnthropicLLMAdapter.create({ apiKey: config.apiKey, model: config.model });
+    case "openai":
+      return OpenAILLMAdapter.create({ apiKey: config.apiKey, model: config.model });
+    case "ollama":
+      return new OllamaLLMAdapter({ baseUrl: config.baseUrl, model: config.model });
   }
 }
 
