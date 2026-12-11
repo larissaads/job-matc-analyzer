@@ -1,0 +1,30 @@
+MARINA COSTA
+Backend Software Engineer
+Remote (Brazil) | marina.costa@example.com | github.com/example-marina
+
+SUMMARY
+Backend engineer with 5 years of experience building APIs and data-heavy services
+for e-commerce and fintech products. Comfortable owning features end to end,
+from design to production monitoring.
+
+EXPERIENCE
+Backend Engineer - PayFlow (fictional fintech) | 2023 - present
+- Built and maintained REST APIs in Node.js and TypeScript serving 2M requests/day.
+- Designed PostgreSQL schemas and reduced the slowest report query from 9s to 400ms.
+- Containerized six services with Docker and set up CI/CD with GitHub Actions.
+- Wrote unit and integration tests with Vitest; raised coverage from 35% to 80%.
+
+Software Developer - ShopNow (fictional e-commerce) | 2020 - 2023
+- Developed checkout features in Node.js (Express) and React.
+- Integrated payment providers and webhooks; handled retries and idempotency.
+- Mentored two junior developers in code reviews.
+
+SKILLS
+TypeScript, JavaScript, Node.js, Express, Fastify, PostgreSQL, Redis, Docker,
+GitHub Actions, Git, React, automated tests, Agile (Scrum)
+
+EDUCATION
+B.Sc. in Computer Science - Fictional State University, 2020
+
+LANGUAGES
+Portuguese (native), English (advanced)

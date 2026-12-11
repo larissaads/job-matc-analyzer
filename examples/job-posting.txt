@@ -1,0 +1,25 @@
+Senior Backend Engineer - AI Platform
+Acme Talent Labs (fictional company) | Remote, LATAM
+
+About the role
+We are building an AI-powered recruiting platform and need a senior backend
+engineer to design the services that connect our product to large language models.
+
+What you will do
+- Design and build REST APIs in Node.js and TypeScript.
+- Integrate LLMs (OpenAI, Anthropic and open-source models) behind clean interfaces.
+- Model data in PostgreSQL and keep critical queries fast.
+- Deploy containerized services with Docker and Kubernetes on AWS.
+- Keep the codebase healthy with automated tests and CI/CD.
+
+Requirements
+- 5+ years of backend development.
+- Strong TypeScript and Node.js.
+- Experience with PostgreSQL, Docker and AWS.
+- Hands-on experience with Kubernetes.
+- Knowledge of software architecture (hexagonal / clean architecture).
+- Fluent English for daily communication with a distributed team.
+
+Nice to have
+- Previous work with LLMs or machine learning products.
+- Terraform.
