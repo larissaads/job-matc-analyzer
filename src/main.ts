@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { runCli } from "./adapters/in/cli/cli.js";
+import { buildServer } from "./adapters/in/http/server.js";
 import { FakeLLMAdapter } from "./adapters/out/llm/fake/fake-llm.adapter.js";
 import { InMemoryAnalysisRepository } from "./adapters/out/persistence/in-memory/in-memory-analysis.repository.js";
 import type { AnalyzeMatchUseCase } from "./application/ports/in/analyze-match.use-case.js";
@@ -48,18 +49,33 @@ export function compose(config: AppConfig): Application {
   };
 }
 
-async function main(args: string[]): Promise<void> {
-  if (existsSync(".env")) process.loadEnvFile(".env");
-  const app = compose(loadConfig());
+async function startHttpServer(app: Application, config: AppConfig): Promise<void> {
+  const server = buildServer({ ...app, logger: { level: config.http.logLevel } });
 
-  const [command, ...rest] = args;
-  if (command === "cli") {
-    process.exitCode = await runCli(rest, { analyzeMatch: app.analyzeMatch });
-    return;
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => void server.close());
   }
 
-  console.error(`Unknown command "${command ?? ""}". Available: cli`);
-  process.exitCode = 2;
+  await server.listen({ host: config.http.host, port: config.http.port });
+  server.log.info({ llm: app.llm.name, storage: config.storage.kind }, "Job Match Analyzer is ready");
+}
+
+async function main(args: string[]): Promise<void> {
+  if (existsSync(".env")) process.loadEnvFile(".env");
+  const config = loadConfig();
+  const app = compose(config);
+
+  const [command = "serve", ...rest] = args;
+  switch (command) {
+    case "serve":
+      return startHttpServer(app, config);
+    case "cli":
+      process.exitCode = await runCli(rest, { analyzeMatch: app.analyzeMatch });
+      return;
+    default:
+      console.error(`Unknown command "${command}". Available: serve (default), cli`);
+      process.exitCode = 2;
+  }
 }
 
 const isEntryPoint = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;

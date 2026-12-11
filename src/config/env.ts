@@ -7,15 +7,25 @@ export class ConfigError extends Error {
 const EnvSchema = z.object({
   LLM_PROVIDER: z.enum(["fake"]).default("fake"),
   STORAGE: z.enum(["memory"]).default("memory"),
+  HOST: z.string().default("127.0.0.1"),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
 export type LLMConfig = { provider: "fake" };
 
 export type StorageConfig = { kind: "memory" };
 
+export interface HttpConfig {
+  host: string;
+  port: number;
+  logLevel: string;
+}
+
 export interface AppConfig {
   llm: LLMConfig;
   storage: StorageConfig;
+  http: HttpConfig;
 }
 
 /** Reads and validates environment variables. Empty values (e.g. `KEY=` copied from .env.example) count as unset. */
@@ -33,5 +43,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   return {
     llm: { provider: vars.LLM_PROVIDER },
     storage: { kind: vars.STORAGE },
+    http: { host: vars.HOST, port: vars.PORT, logLevel: vars.LOG_LEVEL },
   };
 }
