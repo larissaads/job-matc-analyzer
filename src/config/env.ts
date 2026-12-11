@@ -13,7 +13,8 @@ export const DEFAULT_MODELS = {
 const EnvSchema = z
   .object({
     LLM_PROVIDER: z.enum(["fake", "anthropic", "openai", "ollama"]).default("fake"),
-    STORAGE: z.enum(["memory"]).default("memory"),
+    STORAGE: z.enum(["memory", "json"]).default("memory"),
+    JSON_STORAGE_PATH: z.string().default("data/analyses.json"),
 
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default(DEFAULT_MODELS.anthropic),
@@ -41,7 +42,7 @@ export type LLMConfig =
   | { provider: "openai"; apiKey: string; model: string }
   | { provider: "ollama"; baseUrl: string; model: string };
 
-export type StorageConfig = { kind: "memory" };
+export type StorageConfig = { kind: "memory" } | { kind: "json"; path: string };
 
 export interface HttpConfig {
   host: string;
@@ -84,7 +85,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const vars = parsed.data;
   return {
     llm: toLLMConfig(vars),
-    storage: { kind: vars.STORAGE },
+    storage: vars.STORAGE === "json" ? { kind: "json", path: vars.JSON_STORAGE_PATH } : { kind: "memory" },
     http: { host: vars.HOST, port: vars.PORT, logLevel: vars.LOG_LEVEL },
   };
 }

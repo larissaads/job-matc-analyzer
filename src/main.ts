@@ -13,6 +13,7 @@ import { FakeLLMAdapter } from "./adapters/out/llm/fake/fake-llm.adapter.js";
 import { OllamaLLMAdapter } from "./adapters/out/llm/ollama/ollama-llm.adapter.js";
 import { OpenAILLMAdapter } from "./adapters/out/llm/openai/openai-llm.adapter.js";
 import { InMemoryAnalysisRepository } from "./adapters/out/persistence/in-memory/in-memory-analysis.repository.js";
+import { JsonFileAnalysisRepository } from "./adapters/out/persistence/json-file/json-file-analysis.repository.js";
 import type { AnalyzeMatchUseCase } from "./application/ports/in/analyze-match.use-case.js";
 import type { GetAnalysisHistoryUseCase } from "./application/ports/in/get-analysis-history.use-case.js";
 import type { AnalysisRepositoryPort } from "./application/ports/out/analysis-repository.port.js";
@@ -44,6 +45,8 @@ export function createRepository(config: StorageConfig): AnalysisRepositoryPort 
   switch (config.kind) {
     case "memory":
       return new InMemoryAnalysisRepository();
+    case "json":
+      return new JsonFileAnalysisRepository(config.path);
   }
 }
 

@@ -23,6 +23,14 @@ describe("composition root", () => {
     expect(compose(loadConfig(env)).llm.name).toBe(expectedName);
   });
 
+  it("picks the repository from the environment only", () => {
+    expect(loadConfig({ STORAGE: "json" }).storage).toEqual({ kind: "json", path: "data/analyses.json" });
+    expect(loadConfig({ STORAGE: "json", JSON_STORAGE_PATH: "/tmp/x.json" }).storage).toEqual({
+      kind: "json",
+      path: "/tmp/x.json",
+    });
+  });
+
   it.each(["anthropic", "openai"])("requires an API key for %s", (provider) => {
     expect(() => loadConfig({ LLM_PROVIDER: provider })).toThrow(/API_KEY/);
   });
